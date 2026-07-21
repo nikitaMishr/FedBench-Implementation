@@ -1,0 +1,94 @@
+# ==========================================================
+# FedBench Configuration
+# ==========================================================
+
+experiment:
+  active: fashion_mnist
+
+server:
+  # IMPORTANT:
+  # On the SERVER laptop:
+  # host: "0.0.0.0"
+  #
+  # On ALL CLIENT laptops:
+  # Replace with the Server Laptop's IP
+  # Example: "192.168.29.110"
+
+  host: "10.58.180.148"
+  port: 8080
+
+clients:
+
+  total_clients: 3
+
+  min_fit_clients: 3
+
+  min_available_clients: 3
+
+  devices:
+
+    0:
+      device_name: Laptop-1
+      device_type: Laptop
+
+    1:
+      device_name: Laptop-2
+      device_type: Laptop
+
+    2:
+      device_name: Laptop-3
+      device_type: Laptop
+
+# ==========================================================
+# Fashion-MNIST Experiment
+# ==========================================================
+
+fashion_mnist:
+
+  model: fashion_mnist_cnn
+
+  dataset: fashion_mnist
+
+  rounds: 10
+
+  local_epochs: 20
+
+  batch_size: 64
+
+  learning_rate: 0.01
+
+# ==========================================================
+# Sleep Apnea Experiment
+# ==========================================================
+
+sleep_apnea:
+
+  model: sleep_apnea_cnn
+
+  dataset: sleep_apnea
+
+  rounds: 10
+
+  local_epochs: 20
+
+  batch_size: 32
+
+  learning_rate: 0.002
+
+# ==========================================================
+# Monitoring
+# ==========================================================
+
+monitoring:
+
+  enabled: true
+
+  interval: 1
+
+# ==========================================================
+# Logging
+# ==========================================================
+
+logging:
+
+  level: INFO
