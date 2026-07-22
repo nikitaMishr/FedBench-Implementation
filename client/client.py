@@ -307,18 +307,36 @@ class FlowerClient(fl.client.NumPyClient):
         metrics = MetricsCollector.collect()
         metrics["training_time"] = training_time
 
+        loss, accuracy = test(
+            self.model,
+            self.test_loader,
+        )
+
         fit_metrics = {
 
-            "loss": float(training_loss),
+            "client_id": self.client_id,
 
-            "accuracy": float(training_accuracy / 100),
+            "device_name": self.device_name,
 
-            "training_time": float(training_time),
+            "device_type": self.device_type,
+
+            "loss": float(loss),
+
+            "accuracy": float(accuracy),
 
             "cpu_percent": float(metrics["cpu_percent"]),
 
             "memory_percent": float(metrics["memory_percent"]),
 
+            "training_time": float(metrics["training_time"]),
+
+            "bytes_sent": float(metrics["bytes_sent"]),
+
+            "bytes_received": float(metrics["bytes_received"]),
+
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+
+            "server_round": config.get("server_round", 0),
         }
 
         # ---------------------------------------------------------
@@ -344,47 +362,13 @@ class FlowerClient(fl.client.NumPyClient):
 
         logger.info("=" * 60)
 
-        loss, accuracy = test(
-            self.model,
-            self.test_loader,
-        )
+        
 
         round_number = config.get(
             "server_round",
             0,
         )
 
-        experiment = ExperimentMetrics(
-
-            round_number=round_number,
-
-            client_id=self.client_id,
-
-            device_name=self.device_name,
-
-            device_type=self.device_type,
-
-            loss=loss,
-
-            accuracy=accuracy,
-
-            cpu_percent=metrics["cpu_percent"],
-
-            memory_percent=metrics["memory_percent"],
-
-            training_time=metrics["training_time"],
-
-            bytes_sent=metrics["bytes_sent"],
-
-            bytes_received=metrics["bytes_received"],
-
-            timestamp=datetime.now().strftime(
-                "%Y-%m-%d %H:%M:%S"
-            ),
-
-        )
-
-        report_builder.save(experiment)
 
         logger.info(
             f"Client {self.client_id}: Training finished."

@@ -2,17 +2,25 @@
 strategy.py
 
 FedAvg strategy configuration for FedBench.
+Now also collects metrics from ALL clients and
+stores them centrally on the SERVER.
 """
 
 from flwr.server.strategy import FedAvg
+
+from reporting.metrics import ExperimentMetrics
+from reporting.report_builder import ReportBuilder
 
 from utils.config_loader import ConfigLoader
 from utils.constants import CONFIG_FILE
 from utils.logger import Logger
 
+
 logger = Logger.get_logger(__name__)
 
 config = ConfigLoader(CONFIG_FILE).load()
+
+report_builder = ReportBuilder()
 
 
 # ---------------------------------------------------------
@@ -20,9 +28,6 @@ config = ConfigLoader(CONFIG_FILE).load()
 # ---------------------------------------------------------
 
 def weighted_average(metrics):
-    """
-    Aggregate evaluation metrics.
-    """
 
     if len(metrics) == 0:
         return {}
@@ -47,9 +52,6 @@ def weighted_average(metrics):
 # ---------------------------------------------------------
 
 def weighted_fit_metrics(metrics):
-    """
-    Aggregate metrics returned by clients after local training.
-    """
 
     if len(metrics) == 0:
         return {}
@@ -59,33 +61,90 @@ def weighted_fit_metrics(metrics):
         for num_examples, _ in metrics
     )
 
+    # ---------------------------------------------
+    # Save EVERY client's metrics
+    # ---------------------------------------------
+
+    for num_examples, metric in metrics:
+
+        experiment = ExperimentMetrics(
+
+            round_number=metric["server_round"],
+
+            client_id=metric["client_id"],
+
+            device_name=metric["device_name"],
+
+            device_type=metric["device_type"],
+
+            loss=metric["loss"],
+
+            accuracy=metric["accuracy"],
+
+            cpu_percent=metric["cpu_percent"],
+
+            memory_percent=metric["memory_percent"],
+
+            training_time=metric["training_time"],
+
+            bytes_sent=int(metric["bytes_sent"]),
+
+            bytes_received=int(metric["bytes_received"]),
+
+            timestamp=metric["timestamp"],
+
+        )
+
+        report_builder.save(experiment)
+
+    # ---------------------------------------------
+    # Aggregate metrics for Flower History
+    # ---------------------------------------------
+
     aggregated = {}
 
     keys = [
+
         "loss",
+
         "accuracy",
+
         "training_time",
+
         "cpu_percent",
+
         "memory_percent",
+
     ]
 
     for key in keys:
 
         values = [
+
             (
+
                 num_examples,
+
                 metric[key],
+
             )
+
             for num_examples, metric in metrics
+
             if key in metric
+
         ]
 
         if len(values) == 0:
+
             continue
 
         aggregated[key] = sum(
+
             n * value
+
             for n, value in values
+
         ) / total_examples
 
     return aggregated
@@ -96,9 +155,6 @@ def weighted_fit_metrics(metrics):
 # ---------------------------------------------------------
 
 def get_strategy():
-    """
-    Create and return the FedAvg strategy.
-    """
 
     logger.info("Initializing FedAvg strategy...")
 
