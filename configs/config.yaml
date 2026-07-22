@@ -14,16 +14,16 @@ server:
   # Replace with the Server Laptop's IP
   # Example: "192.168.29.110"
 
-  host: "10.58.180.148"
+  host: "192.168.1.4"
   port: 8080
 
 clients:
 
-  total_clients: 3
+  total_clients: 8
 
-  min_fit_clients: 3
+  min_fit_clients: 8
 
-  min_available_clients: 3
+  min_available_clients: 8
 
   devices:
 
@@ -39,6 +39,25 @@ clients:
       device_name: Laptop-3
       device_type: Laptop
 
+    3:
+      device_name: Laptop-4
+      device_type: Laptop
+
+    4:
+      device_name: Laptop-5
+      device_type: Laptop
+
+    5:
+      device_name: Laptop-6
+      device_type: Laptop
+
+    6:
+      device_name: Laptop-7
+      device_type: Laptop
+
+    7:
+      device_name: Laptop-8
+      device_type: Laptop
 # ==========================================================
 # Fashion-MNIST Experiment
 # ==========================================================
