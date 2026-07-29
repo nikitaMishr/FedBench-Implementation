@@ -150,6 +150,18 @@ def weighted_fit_metrics(metrics):
     return aggregated
 
 
+
+# ---------------------------------------------------------
+# Send current round number to clients
+# ---------------------------------------------------------
+
+def fit_config(server_round: int):
+
+    return {
+        "server_round": server_round,
+    }
+
+
 # ---------------------------------------------------------
 # FedAvg Strategy
 # ---------------------------------------------------------
@@ -173,6 +185,8 @@ def get_strategy():
         fit_metrics_aggregation_fn=weighted_fit_metrics,
 
         evaluate_metrics_aggregation_fn=weighted_average,
+
+        on_fit_config_fn=fit_config,
 
     )
 
