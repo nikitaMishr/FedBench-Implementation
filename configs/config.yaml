@@ -57,7 +57,9 @@ clients:
 
     7:
       device_name: Laptop-8
-      device_type: Laptop
+      device_type: Lapto
+
+
 
     
 # ==========================================================

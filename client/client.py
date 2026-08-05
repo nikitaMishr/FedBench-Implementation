@@ -320,9 +320,9 @@ class FlowerClient(fl.client.NumPyClient):
 
             "device_type": self.device_type,
 
-            "loss": float(loss),
+            "loss": float(training_loss),
 
-            "accuracy": float(accuracy),
+            "accuracy": float(training_accuracy),
 
             "cpu_percent": float(metrics["cpu_percent"]),
 
