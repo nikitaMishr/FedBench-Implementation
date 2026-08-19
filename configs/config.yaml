@@ -4,6 +4,7 @@
 
 experiment:
   active: fashion_mnist
+  algorithm: fedprox      #fedavg, fedadam, fedadagrad, fedyogi, fedprox.       
 
 server:
   # IMPORTANT:
@@ -19,11 +20,11 @@ server:
 
 clients:
 
-  total_clients: 8
+  total_clients: 2
 
-  min_fit_clients: 8
+  min_fit_clients: 2
 
-  min_available_clients: 8
+  min_available_clients: 2
 
   devices:
 
@@ -35,29 +36,6 @@ clients:
       device_name: Laptop-2
       device_type: Laptop
 
-    2:
-      device_name: Laptop-3
-      device_type: Laptop
-
-    3:
-      device_name: Laptop-4
-      device_type: Laptop
-
-    4:
-      device_name: Laptop-5
-      device_type: Laptop
-
-    5:
-      device_name: Laptop-6
-      device_type: Laptop
-
-    6:
-      device_name: Laptop-7
-      device_type: Laptop
-
-    7:
-      device_name: Laptop-8
-      device_type: Lapto
 
 
 
@@ -72,13 +50,15 @@ fashion_mnist:
 
   dataset: fashion_mnist
 
-  rounds: 10
+  rounds: 2
 
-  local_epochs: 20
+  local_epochs: 1
 
   batch_size: 64
 
   learning_rate: 0.002
+
+  proximal_mu: 0.01
 
 # ==========================================================
 # Sleep Apnea Experiment

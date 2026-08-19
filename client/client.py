@@ -114,6 +114,8 @@ def train(
     model: nn.Module,
     train_loader,
     epochs: int,
+    global_parameters=None,
+    proximal_mu: float = 0.0,
 ):
 
     model.train()
@@ -122,6 +124,23 @@ def train(
         model.parameters(),
         lr=EXPERIMENT["learning_rate"],
     )
+
+    # ---------------------------------------------------------
+    # Prepare global parameters for FedProx
+    # ---------------------------------------------------------
+
+    global_params = None
+
+    if global_parameters is not None:
+
+        global_params = [
+            torch.tensor(
+                param,
+                dtype=torch.float32,
+                device=DEVICE,
+            )
+            for param in global_parameters
+        ]
 
     average_loss = 0
     accuracy = 0
@@ -141,7 +160,37 @@ def train(
 
             outputs = model(images)
 
+            # -------------------------------------------------
+            # Normal local training loss
+            # -------------------------------------------------
+
             loss = criterion(outputs, labels)
+
+            # -------------------------------------------------
+            # FedProx proximal regularization
+            # -------------------------------------------------
+
+            if (
+                proximal_mu > 0
+                and global_params is not None
+            ):
+
+                proximal_term = 0.0
+
+                for local_param, global_param in zip(
+                    model.parameters(),
+                    global_params,
+                ):
+
+                    proximal_term += torch.sum(
+                        (local_param - global_param) ** 2
+                    )
+
+                loss = (
+                    loss
+                    + (proximal_mu / 2)
+                    * proximal_term
+                )
 
             loss.backward()
 
@@ -153,10 +202,17 @@ def train(
 
             total += labels.size(0)
 
-            correct += (predicted == labels).sum().item()
+            correct += (
+                (predicted == labels)
+                .sum()
+                .item()
+            )
 
         accuracy = 100 * correct / total
-        average_loss = running_loss / len(train_loader)
+
+        average_loss = (
+            running_loss / len(train_loader)
+        )
 
         logger.info(
             f"Epoch {epoch + 1}/{epochs} | "
@@ -292,13 +348,14 @@ class FlowerClient(fl.client.NumPyClient):
         )
 
         training_loss, training_accuracy = train(
-
             self.model,
-
             self.train_loader,
-
             epochs=EXPERIMENT["local_epochs"],
-
+            global_parameters=parameters,
+            proximal_mu=EXPERIMENT.get(
+                "proximal_mu",
+                0.0,
+            ),
         )
 
 

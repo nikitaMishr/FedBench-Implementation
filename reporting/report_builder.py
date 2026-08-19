@@ -2,7 +2,7 @@
 report_builder.py
 
 Build benchmark reports in
-CSV, JSON and XML formats,
+algorithm-specific CSV, JSON and XML formats,
 and generate performance graphs.
 """
 
@@ -14,22 +14,67 @@ from reporting.metrics import ExperimentMetrics
 from reporting.xml_report import XMLReport
 from reporting.graph_generator import GraphGenerator
 
+from utils.config_loader import ConfigLoader
+from utils.constants import CONFIG_FILE
+
 
 class ReportBuilder:
     """
-    Handles all benchmark report generation.
+    Handles all benchmark report generation
+    for the active aggregation algorithm.
     """
 
     def __init__(self):
 
-        self.results_dir = Path("results")
-        self.results_dir.mkdir(exist_ok=True)
+        # -----------------------------------------------------
+        # Load configuration
+        # -----------------------------------------------------
 
-        self.csv_file = self.results_dir / "system_metrics.csv"
-        self.json_file = self.results_dir / "system_metrics.json"
+        config = ConfigLoader(CONFIG_FILE).load()
 
-        self.xml_report = XMLReport()
-        self.graph_generator = GraphGenerator()
+        algorithm = config["experiment"].get(
+            "algorithm",
+            "fedavg",
+        ).lower()
+
+        # -----------------------------------------------------
+        # Algorithm-specific results directory
+        # -----------------------------------------------------
+
+        self.results_dir = (
+            Path("results") / algorithm
+        )
+
+        self.results_dir.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        # -----------------------------------------------------
+        # Report files
+        # -----------------------------------------------------
+
+        self.csv_file = (
+            self.results_dir /
+            "system_metrics.csv"
+        )
+
+        self.json_file = (
+            self.results_dir /
+            "system_metrics.json"
+        )
+
+        # -----------------------------------------------------
+        # Report generators
+        # -----------------------------------------------------
+
+        self.xml_report = XMLReport(
+            output_dir=self.results_dir
+        )
+
+        self.graph_generator = GraphGenerator(
+            results_dir=self.results_dir
+        )
 
     # ---------------------------------------------------------
     # Cleanup Previous Results
@@ -37,7 +82,10 @@ class ReportBuilder:
 
     def cleanup(self):
         """
-        Delete old benchmark files before a new experiment.
+        Delete only old results belonging to
+        the currently selected algorithm.
+
+        Results of other algorithms are preserved.
         """
 
         if not self.results_dir.exists():
@@ -55,7 +103,11 @@ class ReportBuilder:
 
         for file in self.results_dir.iterdir():
 
-            if file.is_file() and file.suffix.lower() in extensions:
+            if (
+                file.is_file()
+                and file.suffix.lower()
+                in extensions
+            ):
                 file.unlink()
 
     # ---------------------------------------------------------
@@ -155,19 +207,23 @@ class ReportBuilder:
             return
 
         avg_accuracy = sum(
-            item["accuracy"] for item in data
+            item["accuracy"]
+            for item in data
         ) / len(data)
 
         avg_loss = sum(
-            item["loss"] for item in data
+            item["loss"]
+            for item in data
         ) / len(data)
 
         avg_cpu = sum(
-            item["cpu_percent"] for item in data
+            item["cpu_percent"]
+            for item in data
         ) / len(data)
 
         avg_memory = sum(
-            item["memory_percent"] for item in data
+            item["memory_percent"]
+            for item in data
         ) / len(data)
 
         self.xml_report.generate(

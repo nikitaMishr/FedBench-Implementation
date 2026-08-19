@@ -12,10 +12,19 @@ import pandas as pd
 
 class GraphGenerator:
 
-    def __init__(self):
+    def __init__(self, results_dir="results"):
 
-        self.results_dir = Path("results")
-        self.csv_file = self.results_dir / "system_metrics.csv"
+        self.results_dir = Path(results_dir)
+
+        self.results_dir.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+
+        self.csv_file = (
+            self.results_dir /
+            "system_metrics.csv"
+        )
 
     # ---------------------------------------------------
     # Line Plot for every client
@@ -31,7 +40,9 @@ class GraphGenerator:
 
         plt.figure(figsize=(9, 5))
 
-        for client in sorted(df["client_id"].unique()):
+        for client in sorted(
+            df["client_id"].unique()
+        ):
 
             client_df = (
                 df[df["client_id"] == client]
@@ -78,27 +89,62 @@ class GraphGenerator:
         # Basic Line Graphs
         # ------------------------------------------------
 
-        self.generate_multi_plot(df, "accuracy", "Accuracy", "accuracy.png")
+        self.generate_multi_plot(
+            df,
+            "accuracy",
+            "Accuracy",
+            "accuracy.png",
+        )
 
-        self.generate_multi_plot(df, "loss", "Loss", "loss.png")
+        self.generate_multi_plot(
+            df,
+            "loss",
+            "Loss",
+            "loss.png",
+        )
 
-        self.generate_multi_plot(df, "cpu_percent", "CPU Usage (%)", "cpu_usage.png")
+        self.generate_multi_plot(
+            df,
+            "cpu_percent",
+            "CPU Usage (%)",
+            "cpu_usage.png",
+        )
 
-        self.generate_multi_plot(df, "memory_percent", "Memory Usage (%)", "memory_usage.png")
+        self.generate_multi_plot(
+            df,
+            "memory_percent",
+            "Memory Usage (%)",
+            "memory_usage.png",
+        )
 
-        self.generate_multi_plot(df, "training_time", "Training Time (s)", "training_time.png")
+        self.generate_multi_plot(
+            df,
+            "training_time",
+            "Training Time (s)",
+            "training_time.png",
+        )
 
-        self.generate_multi_plot(df, "bytes_sent", "Bytes Sent", "bytes_sent.png")
+        self.generate_multi_plot(
+            df,
+            "bytes_sent",
+            "Bytes Sent",
+            "bytes_sent.png",
+        )
 
-        self.generate_multi_plot(df, "bytes_received", "Bytes Received", "bytes_received.png")
+        self.generate_multi_plot(
+            df,
+            "bytes_received",
+            "Bytes Received",
+            "bytes_received.png",
+        )
 
         # ------------------------------------------------
         # Total Bytes
         # ------------------------------------------------
 
         df["total_bytes"] = (
-            df["bytes_sent"] +
-            df["bytes_received"]
+            df["bytes_sent"]
+            + df["bytes_received"]
         )
 
         self.generate_multi_plot(
@@ -114,9 +160,13 @@ class GraphGenerator:
 
         plt.figure(figsize=(8, 5))
 
-        for client in sorted(df["client_id"].unique()):
+        for client in sorted(
+            df["client_id"].unique()
+        ):
 
-            client_df = df[df["client_id"] == client]
+            client_df = df[
+                df["client_id"] == client
+            ]
 
             plt.scatter(
                 client_df["total_bytes"],
@@ -124,14 +174,19 @@ class GraphGenerator:
                 label=client_df["device_name"].iloc[0],
             )
 
-        plt.xlabel("Communication Cost (Bytes)")
+        plt.xlabel(
+            "Communication Cost (Bytes)"
+        )
         plt.ylabel("Accuracy")
-        plt.title("Communication Cost vs Accuracy")
+        plt.title(
+            "Communication Cost vs Accuracy"
+        )
         plt.grid(True)
         plt.legend()
 
         plt.savefig(
-            self.results_dir / "communication_cost_vs_accuracy.png",
+            self.results_dir
+            / "communication_cost_vs_accuracy.png",
             dpi=300,
         )
 
@@ -141,11 +196,15 @@ class GraphGenerator:
         # Training Time vs Accuracy
         # ------------------------------------------------
 
-        plt.figure(figsize=(8,5))
+        plt.figure(figsize=(8, 5))
 
-        for client in sorted(df["client_id"].unique()):
+        for client in sorted(
+            df["client_id"].unique()
+        ):
 
-            client_df = df[df["client_id"] == client]
+            client_df = df[
+                df["client_id"] == client
+            ]
 
             plt.scatter(
                 client_df["training_time"],
@@ -155,12 +214,15 @@ class GraphGenerator:
 
         plt.xlabel("Training Time (s)")
         plt.ylabel("Accuracy")
-        plt.title("Training Time vs Accuracy")
+        plt.title(
+            "Training Time vs Accuracy"
+        )
         plt.grid(True)
         plt.legend()
 
         plt.savefig(
-            self.results_dir / "training_time_vs_accuracy.png",
+            self.results_dir
+            / "training_time_vs_accuracy.png",
             dpi=300,
         )
 
@@ -171,15 +233,20 @@ class GraphGenerator:
         # ------------------------------------------------
 
         df["cumulative_comm"] = (
-            df.groupby("client_id")["total_bytes"]
-            .cumsum()
+            df.groupby("client_id")[
+                "total_bytes"
+            ].cumsum()
         )
 
-        plt.figure(figsize=(8,5))
+        plt.figure(figsize=(8, 5))
 
-        for client in sorted(df["client_id"].unique()):
+        for client in sorted(
+            df["client_id"].unique()
+        ):
 
-            client_df = df[df["client_id"] == client]
+            client_df = df[
+                df["client_id"] == client
+            ]
 
             plt.plot(
                 client_df["cumulative_comm"],
@@ -188,14 +255,19 @@ class GraphGenerator:
                 label=client_df["device_name"].iloc[0],
             )
 
-        plt.xlabel("Cumulative Communication (Bytes)")
+        plt.xlabel(
+            "Cumulative Communication (Bytes)"
+        )
         plt.ylabel("Accuracy")
-        plt.title("Cumulative Communication vs Accuracy")
+        plt.title(
+            "Cumulative Communication vs Accuracy"
+        )
         plt.grid(True)
         plt.legend()
 
         plt.savefig(
-            self.results_dir / "cumulative_communication_vs_accuracy.png",
+            self.results_dir
+            / "cumulative_communication_vs_accuracy.png",
             dpi=300,
         )
 
@@ -206,11 +278,12 @@ class GraphGenerator:
         # ------------------------------------------------
 
         global_accuracy = (
-            df.groupby("round_number")["accuracy"]
-            .mean()
+            df.groupby("round_number")[
+                "accuracy"
+            ].mean()
         )
 
-        plt.figure(figsize=(9,5))
+        plt.figure(figsize=(9, 5))
 
         plt.plot(
             global_accuracy.index,
@@ -220,9 +293,13 @@ class GraphGenerator:
             label="Global Accuracy",
         )
 
-        for client in sorted(df["client_id"].unique()):
+        for client in sorted(
+            df["client_id"].unique()
+        ):
 
-            client_df = df[df["client_id"] == client]
+            client_df = df[
+                df["client_id"] == client
+            ]
 
             plt.plot(
                 client_df["round_number"],
@@ -233,12 +310,15 @@ class GraphGenerator:
 
         plt.xlabel("Round")
         plt.ylabel("Accuracy")
-        plt.title("Client Accuracy vs Global Accuracy")
+        plt.title(
+            "Client Accuracy vs Global Accuracy"
+        )
         plt.grid(True)
         plt.legend()
 
         plt.savefig(
-            self.results_dir / "client_vs_global_accuracy.png",
+            self.results_dir
+            / "client_vs_global_accuracy.png",
             dpi=300,
         )
 
@@ -249,21 +329,27 @@ class GraphGenerator:
         # ------------------------------------------------
 
         training = (
-            df.groupby("device_name")["training_time"]
-            .mean()
+            df.groupby("device_name")[
+                "training_time"
+            ].mean()
         )
 
-        plt.figure(figsize=(8,5))
+        plt.figure(figsize=(8, 5))
 
         training.plot(kind="bar")
 
-        plt.ylabel("Average Training Time (s)")
-        plt.title("Training Time Distribution")
+        plt.ylabel(
+            "Average Training Time (s)"
+        )
+        plt.title(
+            "Training Time Distribution"
+        )
 
         plt.tight_layout()
 
         plt.savefig(
-            self.results_dir / "training_time_distribution.png",
+            self.results_dir
+            / "training_time_distribution.png",
             dpi=300,
         )
 

@@ -5,8 +5,18 @@ FedAvg strategy configuration for FedBench.
 Now also collects metrics from ALL clients and
 stores them centrally on the SERVER.
 """
+import torch
+from flwr.common import ndarrays_to_parameters
 
-from flwr.server.strategy import FedAvg
+from flwr.server.strategy import (
+    FedAvg,
+    FedProx,
+    FedAdam,
+    FedAdagrad,
+    FedYogi,
+)
+
+from models.fashion_mnist_cnn import FashionMNISTCNN
 
 from reporting.metrics import ExperimentMetrics
 from reporting.report_builder import ReportBuilder
@@ -162,34 +172,122 @@ def fit_config(server_round: int):
     }
 
 
+
+# ---------------------------------------------------------
+# Helper function to get initial model parameters for the strategy
+# ---------------------------------------------------------
+def get_initial_parameters():
+    model = FashionMNISTCNN()
+
+    ndarrays = [
+        val.cpu().numpy()
+        for _, val in model.state_dict().items()
+    ]
+
+    return ndarrays_to_parameters(ndarrays)
+
 # ---------------------------------------------------------
 # FedAvg Strategy
 # ---------------------------------------------------------
 
 def get_strategy():
 
-    logger.info("Initializing FedAvg strategy...")
+    algorithm = config["experiment"].get(
+        "algorithm",
+        "fedavg"
+    ).lower()
 
-    strategy = FedAvg(
-
-        fraction_fit=1.0,
-
-        fraction_evaluate=1.0,
-
-        min_fit_clients=config["clients"]["min_fit_clients"],
-
-        min_evaluate_clients=config["clients"]["min_fit_clients"],
-
-        min_available_clients=config["clients"]["min_available_clients"],
-
-        fit_metrics_aggregation_fn=weighted_fit_metrics,
-
-        evaluate_metrics_aggregation_fn=weighted_average,
-
-        on_fit_config_fn=fit_config,
-
+    logger.info(
+        f"Initializing aggregation algorithm: {algorithm.upper()}"
     )
 
-    logger.info("FedAvg strategy initialized.")
+    common_args = {
+        "fraction_fit": 1.0,
+        "fraction_evaluate": 1.0,
+
+        "min_fit_clients":
+            config["clients"]["min_fit_clients"],
+
+        "min_evaluate_clients":
+            config["clients"]["min_fit_clients"],
+
+        "min_available_clients":
+            config["clients"]["min_available_clients"],
+
+        "fit_metrics_aggregation_fn":
+            weighted_fit_metrics,
+
+        "evaluate_metrics_aggregation_fn":
+            weighted_average,
+
+        "on_fit_config_fn":
+            fit_config,
+    }
+
+    if algorithm == "fedavg":
+
+        strategy = FedAvg(
+            **common_args
+        )
+
+    elif algorithm == "fedprox":
+
+        strategy = FedProx(
+            proximal_mu=config["experiment"].get(
+                "proximal_mu",
+                0.01,
+            ),
+            **common_args
+        )
+
+    elif algorithm == "fedadam":
+
+        initial_parameters = get_initial_parameters()
+
+        strategy = FedAdam(
+            **common_args,
+            initial_parameters=initial_parameters,
+            eta=0.1,
+            eta_l=0.001,
+            beta_1=0.9,
+            beta_2=0.99,
+            tau=1e-3,
+        )
+
+    elif algorithm == "fedadagrad":
+
+        initial_parameters = get_initial_parameters()
+
+        strategy = FedAdagrad(
+            **common_args,
+            initial_parameters=initial_parameters,
+            eta=0.1,
+            eta_l=0.001,
+            tau=1e-3,
+        )
+
+    elif algorithm == "fedyogi":
+
+        initial_parameters = get_initial_parameters()
+
+        strategy = FedYogi(
+            **common_args,
+            initial_parameters=initial_parameters,
+            eta=0.1,
+            eta_l=0.001,
+            beta_1=0.9,
+            beta_2=0.99,
+            tau=1e-3,
+        )
+
+    else:
+
+        raise ValueError(
+            f"Unknown aggregation algorithm: {algorithm}"
+        )
+
+    logger.info(
+        f"{algorithm.upper()} strategy initialized."
+    )
 
     return strategy

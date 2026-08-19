@@ -14,13 +14,16 @@ from utils.constants import CONFIG_FILE
 
 class XMLReport:
 
-    def __init__(self):
+    def __init__(self, output_dir="results"):
 
         self.config = ConfigLoader(CONFIG_FILE).load()
 
-        self.output_dir = "results"
+        self.output_dir = str(output_dir)
 
-        os.makedirs(self.output_dir, exist_ok=True)
+        os.makedirs(
+            self.output_dir,
+            exist_ok=True,
+        )
 
     def generate(self, metrics):
 
@@ -30,31 +33,68 @@ class XMLReport:
 
         exp_cfg = self.config[experiment]
 
-        ET.SubElement(root, "ExperimentName").text = experiment
+        algorithm = self.config["experiment"].get(
+            "algorithm",
+            "fedavg",
+        )
 
-        ET.SubElement(root, "Dataset").text = exp_cfg["dataset"]
+        ET.SubElement(
+            root,
+            "ExperimentName",
+        ).text = experiment
 
-        ET.SubElement(root, "Model").text = exp_cfg["model"]
+        ET.SubElement(
+            root,
+            "Algorithm",
+        ).text = algorithm
 
-        ET.SubElement(root, "Rounds").text = str(exp_cfg["rounds"])
+        ET.SubElement(
+            root,
+            "Dataset",
+        ).text = exp_cfg["dataset"]
 
-        ET.SubElement(root, "Clients").text = str(
+        ET.SubElement(
+            root,
+            "Model",
+        ).text = exp_cfg["model"]
+
+        ET.SubElement(
+            root,
+            "Rounds",
+        ).text = str(exp_cfg["rounds"])
+
+        ET.SubElement(
+            root,
+            "Clients",
+        ).text = str(
             self.config["clients"]["total_clients"]
         )
 
-        ET.SubElement(root, "AverageAccuracy").text = (
+        ET.SubElement(
+            root,
+            "AverageAccuracy",
+        ).text = (
             f"{metrics['accuracy']:.4f}"
         )
 
-        ET.SubElement(root, "AverageLoss").text = (
+        ET.SubElement(
+            root,
+            "AverageLoss",
+        ).text = (
             f"{metrics['loss']:.4f}"
         )
 
-        ET.SubElement(root, "AverageCPU").text = (
+        ET.SubElement(
+            root,
+            "AverageCPU",
+        ).text = (
             f"{metrics['cpu_percent']:.2f}"
         )
 
-        ET.SubElement(root, "AverageMemory").text = (
+        ET.SubElement(
+            root,
+            "AverageMemory",
+        ).text = (
             f"{metrics['memory_percent']:.2f}"
         )
 
