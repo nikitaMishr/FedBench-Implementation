@@ -4,7 +4,7 @@
 
 experiment:
   active: fashion_mnist
-  algorithm: fedprox      #fedavg, fedadam, fedadagrad, fedyogi, fedprox.       
+  algorithm: fedavg      #fedavg, fedadam, fedadagrad, fedyogi, fedprox.       
 
 server:
   # IMPORTANT:
@@ -15,16 +15,16 @@ server:
   # Replace with the Server Laptop's IP
   # Example: "192.168.29.110"
 
-  host: "172.23.155.148"
+  host: "10.106.244.171"
   port: 8080
 
 clients:
 
-  total_clients: 2
+  total_clients: 8
 
-  min_fit_clients: 2
+  min_fit_clients: 8
 
-  min_available_clients: 2
+  min_available_clients: 8
 
   devices:
 
@@ -36,6 +36,29 @@ clients:
       device_name: Laptop-2
       device_type: Laptop
 
+    2:
+      device_name: Laptop-3
+      device_type: Laptop
+
+    3:
+      device_name: Laptop-4
+      device_type: Laptop
+
+    4:
+      device_name: Laptop-5
+      device_type: Laptop
+
+    5:
+      device_name: Laptop-6
+      device_type: Laptop
+
+    6:
+      device_name: Laptop-7
+      device_type: Laptop
+
+    7:
+      device_name: Laptop-8
+      device_type: Laptop
 
 
 
@@ -50,9 +73,9 @@ fashion_mnist:
 
   dataset: fashion_mnist
 
-  rounds: 2
+  rounds: 10
 
-  local_epochs: 1
+  local_epochs: 20
 
   batch_size: 64
 
